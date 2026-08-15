@@ -1106,7 +1106,7 @@ async def test_tui_settings_initial_choices_follow_current_plan_and_model(tmp_pa
         thought_values = {
             str(option[1]) for option in screen.query_one("#thought_level", Select)._options
         }
-        assert model_values == {"glm-5.2", "glm-5-turbo", "glm-4.7"}
+        assert model_values == {"glm-5.3", "glm-5.2", "glm-5-turbo", "glm-4.7"}
         assert thought_values == {"disabled", "enabled"}
         app.exit(0)
 

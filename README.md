@@ -13,7 +13,7 @@ from a terminal with `glm-acp chat`—Zed is optional.
 
 ### Core
 
-- **GLM-5.2 1M context window** — model-aware compaction uses documented limits for every model
+- **GLM-5.3 and GLM-5.2 1M context window** — model-aware compaction uses documented limits for every model
 - **Live reasoning traces** — `reasoning_content` streams into Zed's thinking view
 - **No mid-generation stalls** — auto-continues on `finish_reason=length`
 - **Usage reporting** — live token usage in Zed's context bar
@@ -73,12 +73,12 @@ All configurable from the Zed agent panel — no restart needed:
 
 | Option | Values | Description |
 |---|---|---|
-| **Model** | GLM-5.2, GLM-5-Turbo, GLM-4.7 (+ GLM-5V-Turbo and vision models on Standard/BigModel) | Model list syncs to the selected API plan |
-| **Reasoning** | Off, Standard, Deep · High, Deep · Max | Deep levels are GLM-5.2 exclusive |
+| **Model** | GLM-5.3, GLM-5.2, GLM-5-Turbo, GLM-4.7 (+ GLM-5V-Turbo and vision models on Standard/BigModel) | Model list syncs to the selected API plan |
+| **Reasoning** | Off, Standard, Deep · High, Deep · Max | Deep levels are GLM-5.3/GLM-5.2 exclusive |
 | **API Plan** | Coding Plan, Standard API, BigModel (CN) | Switch endpoints; vision models appear on Standard/BigModel |
 | **Permissions** | Ask, Read Only, Bypass | Gate destructive tools (write/edit/run) |
 | **Generation Style** | Balanced, Precise, Exploratory | Provider defaults, lower-temperature precision, or broader nucleus sampling |
-| **Auxiliary Model** | Main model, GLM-5.2, GLM-5-Turbo, GLM-4.7 | Optional model for titles, compaction, recall ranking, skill evaluation, and delegated analysis |
+| **Auxiliary Model** | Main model, GLM-5.3, GLM-5.2, GLM-5-Turbo, GLM-4.7 | Optional model for titles, compaction, recall ranking, skill evaluation, and delegated analysis |
 | **Mixture of Agents** | Off, Reference review | Optionally run up to two independent non-vision GLM references; the acting model aggregates their private advice |
 
 ### Slash Commands
@@ -535,10 +535,10 @@ checksum, install without administrator privileges, and expose both `glm-acp`
 and `native-glm-acp`. No Python or Node.js runtime is required. Open a new
 terminal after installation if `glm-acp` is not immediately found.
 
-To pin the current release, set `GLM_ACP_VERSION=v2.7.34` before running the
-Unix installer, or pass `-Version v2.7.34` to the downloaded PowerShell script.
+To pin the current release, set `GLM_ACP_VERSION=v2.7.35` before running the
+Unix installer, or pass `-Version v2.7.35` to the downloaded PowerShell script.
 The current release and manual-download fallback is
-[v2.7.34](https://github.com/99percentgrip/Native-GLM-ACP/releases/tag/v2.7.34).
+[v2.7.35](https://github.com/99percentgrip/Native-GLM-ACP/releases/tag/v2.7.35).
 
 The setup prompts without echoing the API key and stores it in a user-only
 configuration file. You can also keep using `ZAI_API_KEY` or `Z_AI_API_KEY`;
@@ -818,7 +818,8 @@ entry from the earlier setup style.
 
 | Model | Context | Plans | Use case |
 |---|---|---|---|
-| GLM-5.2 (Flagship) | 1M | All | Maximum reasoning, coding, agentic tasks (default) |
+| GLM-5.3 (Flagship) | 1M | All | Latest flagship — advanced software engineering, agent tasks, and cybersecurity (default) |
+| GLM-5.2 | 1M | All | Previous flagship — maximum reasoning, coding, agentic tasks |
 | GLM-5-Turbo | 200K | All | Flagship optimized for speed |
 | GLM-4.7 | 200K | All | Balanced daily development |
 | GLM-5V-Turbo | 200K | Standard, BigModel | Multimodal coding and agent workflows |
@@ -1064,7 +1065,7 @@ You can confirm it's installed by checking for the editable finder:
 
 ```bash
 ls .venv/lib/*/site-packages/ | grep glm_acp
-# expect: glm_acp-2.7.34.dist-info  (and editable-install metadata)
+# expect: glm_acp-2.7.35.dist-info  (and editable-install metadata)
 ```
 
 ### Agent reports missing API credentials

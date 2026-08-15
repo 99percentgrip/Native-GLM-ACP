@@ -489,7 +489,7 @@ def test_live_benchmark_check_is_secret_safe(tmp_path):
     )
     output = result.stdout + result.stderr
     assert result.returncode == 0
-    assert "model=glm-5.2" in output
+    assert "model=glm-5.3" in output
     assert "operator-secret-value" not in output
 
 

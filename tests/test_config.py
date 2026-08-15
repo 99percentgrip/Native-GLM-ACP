@@ -286,6 +286,7 @@ class TestModelRegistry:
         assert DEFAULT_MODEL in MODELS
 
     def test_context_window_sizes(self):
+        assert CONTEXT_WINDOW_TOKENS["glm-5.3"] == 1_000_000
         assert CONTEXT_WINDOW_TOKENS["glm-5.2"] == 1_000_000
         assert CONTEXT_WINDOW_TOKENS["glm-5-turbo"] == 200_000
         assert CONTEXT_WINDOW_TOKENS["glm-4.7"] == 200_000
@@ -296,26 +297,33 @@ class TestModelRegistry:
 class TestPlanModelSync:
     def test_coding_plan_excludes_vision(self):
         models = models_for_plan("coding")
-        assert len(models) == 3
+        assert len(models) == 4
+        assert "glm-5.3" in models
         assert "glm-4.5v" not in models
         assert "glm-4.6v" not in models
 
     def test_standard_plan_includes_vision(self):
         models = models_for_plan("standard")
-        assert len(models) == 6
+        assert len(models) == 7
+        assert "glm-5.3" in models
         assert "glm-5v-turbo" in models
         assert "glm-4.5v" in models
         assert "glm-4.6v" in models
 
     def test_bigmodel_plan_includes_vision(self):
         models = models_for_plan("bigmodel")
-        assert len(models) == 6
+        assert len(models) == 7
 
     def test_default_plan_is_coding(self):
         assert DEFAULT_API_ENDPOINT == "coding"
 
 
 class TestThoughtLevels:
+    def test_glm53_has_all_levels(self):
+        levels = thought_levels_for_model("glm-5.3")
+        assert len(levels) == 4
+        assert set(levels.keys()) == {"disabled", "enabled", "high", "max"}
+
     def test_glm52_has_all_levels(self):
         levels = thought_levels_for_model("glm-5.2")
         assert len(levels) == 4

@@ -233,8 +233,9 @@ async def test_mixture_of_agents_injects_private_reference_advice(tmp_path: Path
     messages = await agent._messages_with_references(session)
     cached_messages = await agent._messages_with_references(session)
 
-    assert created == ["glm-5-turbo", "glm-4.7"]
+    assert created == ["glm-5.2", "glm-5-turbo"]
     assert "Private independent reference analyses" in messages[-1]["content"]
+    assert "review from glm-5.2" in messages[-1]["content"]
     assert "review from glm-5-turbo" in messages[-1]["content"]
     assert cached_messages[-1]["content"] == messages[-1]["content"]
     assert "Private independent reference analyses" not in session.messages[-1]["content"]
