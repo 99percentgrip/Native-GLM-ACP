@@ -600,10 +600,14 @@ def seed_bundled_skills(cwd: str) -> list[str]:
                     continue  # untouched and already current — no-op
             target_dir.mkdir(parents=True, exist_ok=True)
             _atomic_write(target, content)
+            # Hash the bytes as they actually landed on disk: _atomic_write
+            # writes text mode, so Windows stores CRLF. Hashing the written
+            # bytes (not the in-memory text) keeps the untouched-copy check
+            # byte-true on every platform.
             payload = {
                 "source": "bundled",
                 "package_version": __version__,
-                "content_sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(),
+                "content_sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
             }
             _atomic_write(
                 origin_path,

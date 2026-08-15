@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -107,6 +108,8 @@ class TestSeeding:
         ).read_text(encoding="utf-8")
 
     def test_read_only_root_fails_closed(self, tmp_path):
+        if os.name != "posix":
+            pytest.skip("POSIX read-only directory semantics unavailable")
         _clear_dedup()
         locked = tmp_path / "locked"
         locked.mkdir()
