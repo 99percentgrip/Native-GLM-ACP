@@ -66,7 +66,7 @@ jobs:
           fi
           DATA_SEPARATOR=":"
           if [ "${{ matrix.target }}" = "windows-x86_64" ]; then DATA_SEPARATOR=";"; fi
-          uv run --frozen pyinstaller --noconfirm --clean --onedir --name native-glm-acp --collect-all acp --collect-all textual --collect-all qrcode --add-data "glm_acp/_mobile_pwa${DATA_SEPARATOR}glm_acp/_mobile_pwa" $VOICE_FLAGS glm_acp/launcher.py
+          uv run --frozen pyinstaller --noconfirm --clean --onedir --name native-glm-acp --collect-all acp --collect-all textual --collect-all qrcode --add-data "glm_acp/_mobile_pwa${DATA_SEPARATOR}glm_acp/_mobile_pwa" --add-data "glm_acp/skill_pack${DATA_SEPARATOR}glm_acp/skill_pack" $VOICE_FLAGS glm_acp/launcher.py
       - name: Verify frozen executable
         shell: bash
         run: |
