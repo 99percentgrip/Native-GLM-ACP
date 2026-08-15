@@ -202,19 +202,19 @@ and crashes the turn.
 
 Session config options advertised to the client:
 - `model` (category: `model`) — GLM model selector
-- `thought_level` (category: `thought_level`) — reasoning depth: Off / Standard (all models); Deep · High / Deep · Max (GLM-5.2 only, maps to `reasoning_effort: high|max`)
+- `thought_level` (category: `thought_level`) — reasoning depth: Off / Standard (all models); Deep · High / Deep · Max (GLM-5.3/GLM-5.2 only, maps to `reasoning_effort: high|max`)
 - `permission_mode` (category: `permissions`) — tool execution permission: Ask / Read Only / Bypass
 - `generation_profile` (category: `other`) — Balanced provider defaults, Precise temperature 0.7, or Exploratory top-p 0.98; non-default profiles adjust only one sampling control
 - `auxiliary_model` (category: `other`) — main model or a non-vision GLM model on the active plan for titles, compaction, recall ranking, skill evaluation, and bounded delegation
 - `mixture_mode` (category: `other`) — off by default; Reference review runs up to two independent non-vision GLM advisers once per user turn and leaves the primary model as aggregator/actor. **Selectable as a synthetic top entry "🔬 Mixture of Agents (council)" in the `/model` picker** (Hermes v0.18 parity): picking it toggles mixture_mode on without changing the underlying model; the picker highlights the entry while MoA is active. Picking any real model leaves mixture_mode alone — disable explicitly via `/mixture off`.
 
-### Deep Thinking (GLM-5.2)
+### Deep Thinking (GLM-5.3/GLM-5.2)
 
-GLM-5.2 supports `reasoning_effort` as a top-level API parameter (values:
-`"high"`, `"max"`). The `thought_level` config option maps the UI selection to
-both `thinking.type` and `reasoning_effort` in the API request body. When the
-model is switched away from GLM-5.2, deep levels are hidden and the thought
-level falls back to Standard automatically.
+GLM-5.3 and GLM-5.2 support `reasoning_effort` as a top-level API parameter
+(values: `"high"`, `"max"`). The `thought_level` config option maps the UI
+selection to both `thinking.type` and `reasoning_effort` in the API request
+body. When the model is switched away from either flagship, deep levels are
+hidden and the thought level falls back to Standard automatically.
 
 Coding Plan Standard and Deep High/Max requests set
 `thinking.clear_thinking=false`, and exact returned `reasoning_content` is
@@ -255,7 +255,7 @@ reviewer is bounded by a hard 12-second timeout.
 
 ### Image / screenshot handling
 
-GLM-5.2, GLM-5-Turbo, and GLM-4.7 are **text-only models** — the Z.ai
+GLM-5.3, GLM-5.2, GLM-5-Turbo, and GLM-4.7 are **text-only models** — the Z.ai
 Coding Plan API endpoint rejects image content with error 1210/1213.
 Direct vision model access (GLM-5V-Turbo) is not included in the Coding
 Plan API.
@@ -266,7 +266,7 @@ When a user pastes a screenshot from the clipboard:
 2. `_save_images()` writes each image to `.glm-acp-images/` inside the
    session's workspace root
 3. The user message sent to the model includes the saved file paths and a
-   note that GLM-5.2 cannot view images directly
+   note that the active text-only model cannot view images directly
 4. The user is notified in the panel where the screenshot was saved
 
 This prevents the "prompt parameter was not received normally" (1213) crash

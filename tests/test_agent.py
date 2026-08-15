@@ -254,15 +254,15 @@ class TestConfigOptions:
     def test_model_option_coding(self, agent, session):
         opt = agent._build_model_option(session)
         assert opt.id == "model"
-        # coding plan = 3 models + 1 synthetic MoA entry at the top
-        assert len(opt.options) == 4
+        # coding plan = 4 models + 1 synthetic MoA entry at the top
+        assert len(opt.options) == 5
         assert opt.options[0].value == MOA_PICKER_VALUE
 
     def test_model_option_standard(self, agent, session):
         session.api_endpoint = "standard"
         opt = agent._build_model_option(session)
         # + current vision models + 1 synthetic MoA entry
-        assert len(opt.options) == 7
+        assert len(opt.options) == 8
         assert opt.options[0].value == MOA_PICKER_VALUE
 
     def test_thought_option_vision(self, agent, session):
@@ -293,7 +293,7 @@ class TestConfigOptions:
         session.api_endpoint = "standard"
         option = agent._build_auxiliary_model_option(session)
         values = {item.value for item in option.options}
-        assert {"main", "glm-5.2", "glm-5-turbo", "glm-4.7"}.issubset(values)
+        assert {"main", "glm-5.3", "glm-5.2", "glm-5-turbo", "glm-4.7"}.issubset(values)
         assert "glm-5v-turbo" not in values
 
 
@@ -350,7 +350,7 @@ class TestConfigSwitch:
         session.api_endpoint = "standard"
         session.model = "glm-4.5v"
         await agent.set_config_option("api_endpoint", session.id, "coding")
-        assert session.model == "glm-5.2"  # fell back
+        assert session.model == "glm-5.3"  # fell back
 
     @pytest.mark.asyncio
     async def test_invalid_model_rejected(self, agent, session):
@@ -645,7 +645,7 @@ class TestMixturePickerEntry:
         )
         assert session.mixture_mode == "enabled"
         # The underlying model is untouched.
-        assert session.model == "glm-5.2"
+        assert session.model == "glm-5.3"
 
     @pytest.mark.asyncio
     async def test_setting_real_model_leaves_mixture_mode_untouched(self, agent, session):
@@ -2153,7 +2153,7 @@ class TestInitialize:
         resp = await agent.initialize(1)
         assert resp.agent_info.name == "glm-acp"
         assert resp.agent_info.title == "Native Z.ai GLM"
-        assert resp.agent_info.version == "2.7.34"
+        assert resp.agent_info.version == "2.7.35"
 
     @pytest.mark.asyncio
     async def test_registry_terminal_auth_method(self, agent):

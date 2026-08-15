@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-DEFAULT_MODEL = "glm-5.2"
+DEFAULT_MODEL = "glm-5.3"
 DEFAULT_TIMEOUT = 180
 DEFAULT_MAX_TOKENS = 128_000
 MAX_AUTO_CONTINUATIONS = 20
@@ -426,7 +426,8 @@ MAX_TOKENS_BY_MODEL: dict[str, int] = {
 }
 
 # Vision models accept multimodal message blocks. Current Z.ai vision models
-# support standard thinking; reasoning_effort remains GLM-5.2-only.
+# support standard thinking; reasoning_effort remains flagship-only
+# (GLM-5.3/GLM-5.2).
 VISION_MODELS = frozenset({"glm-5v-turbo", "glm-4.5v", "glm-4.6v"})
 THINKING_UNSUPPORTED_MODELS: frozenset[str] = frozenset()
 
@@ -436,7 +437,7 @@ THINKING_UNSUPPORTED_MODELS: frozenset[str] = frozenset()
 API_ENDPOINTS: dict[str, dict[str, str]] = {
     "coding": {
         "name": "Coding Plan",
-        "description": "Z.ai Coding Plan — GLM-5.2, GLM-5-Turbo, GLM-4.7 (default)",
+        "description": "Z.ai Coding Plan — GLM-5.3, GLM-5.2, GLM-5-Turbo, GLM-4.7 (default)",
         "base_url": "https://api.z.ai/api/coding/paas/v4",
     },
     "standard": {
@@ -494,6 +495,7 @@ COMPACTION_QUALITY_DECLINE = 0.15
 
 # Context window sizes in tokens, keyed by model id.
 CONTEXT_WINDOW_TOKENS: dict[str, int] = {
+    "glm-5.3": 1_000_000,
     "glm-5.2": 1_000_000,
     "glm-5-turbo": 200_000,
     "glm-4.7": 200_000,
@@ -546,10 +548,19 @@ COMPACTION_USER_PREFIX = (
 )
 
 MODELS: dict[str, dict[str, Any]] = {
-    "glm-5.2": {
-        "name": "GLM-5.2 (Flagship)",
+    "glm-5.3": {
+        "name": "GLM-5.3 (Flagship)",
         "description": (
-            "Latest flagship — maximum reasoning, coding, and long-horizon agentic tasks"
+            "Latest flagship — advanced complex software engineering, agent "
+            "tasks, and emergent cybersecurity capabilities"
+        ),
+        "context_window": "1M",
+        "plans": ["coding", "standard", "bigmodel"],
+    },
+    "glm-5.2": {
+        "name": "GLM-5.2",
+        "description": (
+            "Previous flagship — maximum reasoning, coding, and long-horizon agentic tasks"
         ),
         "context_window": "1M",
         "plans": ["coding", "standard", "bigmodel"],
@@ -605,17 +616,17 @@ THOUGHT_LEVELS: dict[str, dict[str, Any]] = {
     },
     "high": {
         "name": "Deep · High",
-        "description": "Deeper multi-step reasoning for complex tasks (GLM-5.2 only)",
+        "description": "Deeper multi-step reasoning for complex tasks (GLM-5.3/GLM-5.2 only)",
         "thinking_type": "enabled",
         "reasoning_effort": "high",
-        "models": ["glm-5.2"],
+        "models": ["glm-5.3", "glm-5.2"],
     },
     "max": {
         "name": "Deep · Max",
-        "description": "Maximum reasoning depth — deepest analysis (GLM-5.2 only)",
+        "description": "Maximum reasoning depth — deepest analysis (GLM-5.3/GLM-5.2 only)",
         "thinking_type": "enabled",
         "reasoning_effort": "max",
-        "models": ["glm-5.2"],
+        "models": ["glm-5.3", "glm-5.2"],
     },
 }
 
