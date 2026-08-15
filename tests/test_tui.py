@@ -1021,6 +1021,12 @@ async def test_every_inline_configuration_command_opens_valid_choices(tmp_path):
         for command in CONFIG_COMMANDS:
             composer.value = f"{command} "
             await pilot.pause()
+            # Bounded wait: slow CI runners (notably Windows) may need several
+            # event-loop cycles before the composer watcher reveals the menu.
+            for _ in range(20):
+                if menu.has_class("visible"):
+                    break
+                await pilot.pause(0.05)
             assert menu.has_class("visible"), command
             assert app._command_values, command
             assert all(value.startswith(f"{command} ") for value in app._command_values)
