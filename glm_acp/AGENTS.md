@@ -19,7 +19,7 @@ streaming, 1M context, and auto-continuation for long generations.
 - **GLM API client**: `glm_client.py` — SSE/tool streaming, preserved thinking, cancellation, retry, cache usage, auto-continuation
 - **MCP**: `mcp.py` — official Z.ai remote/local services and configured HTTP/stdio servers
 - **Deferred tool loading**: `jit_tools.py` — the `search_tools` gateway, argument-aware BM25/safe-regex ranking, ordered schema injection, and MCP route metadata
-- **Project knowledge and learning**: `memory.py` — scoped memory, relevant skills/bundles, telemetry, curation, and evaluated candidates
+- **Project knowledge and learning**: `memory.py` — scoped memory, relevant skills/bundles, telemetry, curation, evaluated candidates, and the bundled starter skill pack (`seed_bundled_skills` seeds `skill_pack/*/SKILL.md` into `.glm-acp/skills/` on session creation; origin-marked, refresh-only-untouched, never clobbers user skills, fail-closed)
 - **Project discovery**: `project_context.py` — repository roots, progressive instruction files, manifests, package managers, git state, and canonical verification commands
 - **Verification evidence**: `verification.py` — persistent edit generations and bounded canonical command outcomes
 - **Awareness and completion evidence**: `awareness.py` — bounded typed epistemic records, harness-issued evidence references, scope-aware invalidation, and completion certificates

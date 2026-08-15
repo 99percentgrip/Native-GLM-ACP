@@ -119,6 +119,7 @@ from .memory import (
     project_knowledge,
     read_memory,
     read_user_profile,
+    seed_bundled_skills,
     skill_curator_status,
     user_knowledge,
 )
@@ -1915,6 +1916,7 @@ class GlmAcpAgent(acp.Agent):
     ) -> NewSessionResponse:
         session = Session(str(uuid4()), cwd, additional_directories)
         self._sessions[session.id] = session
+        self._seed_bundled_skills(session.cwd)
         await self._save_session(session)
 
         await self._send_available_commands(session)
@@ -1937,6 +1939,20 @@ class GlmAcpAgent(acp.Agent):
             ),
             config_options=config_options,
         )
+
+    def _seed_bundled_skills(self, cwd: str) -> None:
+        """Best-effort seeding of the bundled starter skill pack.
+
+        Seeding is presentation-layer convenience only: any failure (read-only
+        workspace, frozen-bundle oddities, races) is logged at debug level and
+        never blocks session creation.
+        """
+        try:
+            seeded = seed_bundled_skills(cwd)
+            if seeded:
+                logger.info("Seeded bundled starter skills: %s", ", ".join(seeded))
+        except Exception:
+            logger.debug("Bundled skill seeding skipped", exc_info=True)
 
     async def load_session(
         self,
@@ -1968,6 +1984,7 @@ class GlmAcpAgent(acp.Agent):
             session = Session(session_id, cwd, additional_directories)
             logger.info("No saved state for session %s — starting fresh", session_id)
 
+        self._seed_bundled_skills(session.cwd)
         self._sessions[session.id] = session
 
         # Recalculate token estimate from restored messages and report it
@@ -2053,6 +2070,7 @@ class GlmAcpAgent(acp.Agent):
             logger.info("No saved state for session %s — starting fresh", session_id)
 
         self._sessions[session.id] = session
+        self._seed_bundled_skills(session.cwd)
 
         # Recalculate token estimate from restored messages and report it
         session.estimated_tokens = self._estimate_tokens(session.messages)

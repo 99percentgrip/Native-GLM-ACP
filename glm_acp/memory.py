@@ -519,6 +519,103 @@ def _skill_usage_path(root: Path) -> Path:
     return root / SKILL_USAGE_FILENAME
 
 
+# --- Bundled starter skill pack -------------------------------------------
+# Skills shipped inside the installer (glm_acp/skill_pack/<slug>/SKILL.md) are
+# seeded into the project's learned-skill store on first session so new users
+# start with proven procedures. Seeding never overwrites user-modified or
+# user-authored skills; an origin marker tracks which copies are still
+# byte-identical to the shipped pack so pack updates can refresh untouched
+# copies. Every filesystem failure is swallowed: seeding is best-effort.
+SKILL_PACK_DIRNAME = "skill_pack"
+SKILL_PACK_ORIGIN_FILENAME = "origin.json"
+
+_seeded_roots: set[str] = set()
+
+
+def _skill_pack_dir() -> Path:
+    """Return the bundled skill-pack directory inside the package."""
+    return Path(__file__).resolve().parent / SKILL_PACK_DIRNAME
+
+
+def seed_bundled_skills(cwd: str) -> list[str]:
+    """Seed bundled starter skills into the project's learned-skill store.
+
+    For every skill shipped in ``glm_acp/skill_pack``:
+    - a missing skill is installed together with an ``origin.json`` marker;
+    - an untouched bundled copy (marker hash still matches the file) is
+      refreshed to the shipped version so pack updates propagate;
+    - user-modified or user-authored skills are never touched.
+
+    Runs at most once per process per resolved project root and fails closed
+    on any filesystem error. Returns the list of seeded/refreshed slugs.
+    """
+    try:
+        root_key = str(Path(cwd).resolve())
+    except OSError:
+        return []
+    if root_key in _seeded_roots:
+        return []
+    pack_dir = _skill_pack_dir()
+    try:
+        pack_files = sorted(pack_dir.glob("*/SKILL.md"))
+    except OSError:
+        return []
+    if not pack_files:
+        return []
+    try:
+        root = _learned_skills_root(cwd)
+    except ValueError:
+        return []
+    from . import __version__
+
+    seeded: list[str] = []
+    for pack_file in pack_files:
+        slug = pack_file.parent.name
+        target_dir = _safe_path(Path(cwd), root / slug)
+        if target_dir is None:
+            continue
+        target = target_dir / "SKILL.md"
+        origin_path = target_dir / SKILL_PACK_ORIGIN_FILENAME
+        try:
+            content = pack_file.read_text(encoding="utf-8")
+            if not content.startswith("---"):
+                continue
+            if target.is_file():
+                origin: Any = None
+                if origin_path.is_file():
+                    try:
+                        origin = json.loads(
+                            _bounded_read(origin_path, 4_096)
+                        )
+                    except json.JSONDecodeError:
+                        origin = None
+                if not isinstance(origin, dict) or origin.get("source") != "bundled":
+                    continue  # user-authored or unknown provenance
+                if (
+                    hashlib.sha256(target.read_bytes()).hexdigest()
+                    != origin.get("content_sha256")
+                ):
+                    continue  # user-modified since seeding — never clobber
+                if target.read_text(encoding="utf-8") == content:
+                    continue  # untouched and already current — no-op
+            target_dir.mkdir(parents=True, exist_ok=True)
+            _atomic_write(target, content)
+            payload = {
+                "source": "bundled",
+                "package_version": __version__,
+                "content_sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(),
+            }
+            _atomic_write(
+                origin_path,
+                json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            )
+            seeded.append(slug)
+        except (OSError, ValueError):
+            continue
+    _seeded_roots.add(root_key)
+    return seeded
+
+
 def _load_skill_usage(root: Path) -> dict[str, dict[str, Any]]:
     try:
         payload = json.loads(_bounded_read(_skill_usage_path(root), 256_000))

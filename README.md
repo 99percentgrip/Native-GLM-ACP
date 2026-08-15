@@ -400,6 +400,7 @@ after edits instead of relying on model guesses.
 - **Instructions:** `.hermes.md`, `HERMES.md`, `AGENTS.md`, `CLAUDE.md`, `GLM.md`, `.cursorrules`, and `.cursor/rules/*.mdc` are discovered from the project root toward accessed paths; newly applicable scoped rules are loaded before mutation
 - **Memory:** approved reusable facts can be stored in `.glm-acp/memory.md`
 - **Learned skills:** concise verified procedures are indexed from `.glm-acp/skills/*/SKILL.md` and loaded only when relevant
+- **Bundled starter skills:** every install ships a starter skill pack (`cold-start-import-deferral`, `acp-stdio-smoke-test`, `add-glm-model-release`) that seeds into `.glm-acp/skills/` on first session — new users start with proven procedures, edits are never overwritten, and deleting a skill stays deleted
 - **Relevance gates:** optional platform, project-environment, and required-tool metadata keeps unrelated skills out of context
 - **Skill bundles:** related learned procedures can be progressively loaded as one bounded bundle
 - **User profile:** explicitly approved preferences are stored privately in the user configuration directory and loaded across projects
@@ -535,10 +536,10 @@ checksum, install without administrator privileges, and expose both `glm-acp`
 and `native-glm-acp`. No Python or Node.js runtime is required. Open a new
 terminal after installation if `glm-acp` is not immediately found.
 
-To pin the current release, set `GLM_ACP_VERSION=v2.7.35` before running the
-Unix installer, or pass `-Version v2.7.35` to the downloaded PowerShell script.
+To pin the current release, set `GLM_ACP_VERSION=v2.7.36` before running the
+Unix installer, or pass `-Version v2.7.36` to the downloaded PowerShell script.
 The current release and manual-download fallback is
-[v2.7.35](https://github.com/99percentgrip/Native-GLM-ACP/releases/tag/v2.7.35).
+[v2.7.36](https://github.com/99percentgrip/Native-GLM-ACP/releases/tag/v2.7.36).
 
 The setup prompts without echoing the API key and stores it in a user-only
 configuration file. You can also keep using `ZAI_API_KEY` or `Z_AI_API_KEY`;
@@ -1065,7 +1066,7 @@ You can confirm it's installed by checking for the editable finder:
 
 ```bash
 ls .venv/lib/*/site-packages/ | grep glm_acp
-# expect: glm_acp-2.7.35.dist-info  (and editable-install metadata)
+# expect: glm_acp-2.7.36.dist-info  (and editable-install metadata)
 ```
 
 ### Agent reports missing API credentials
