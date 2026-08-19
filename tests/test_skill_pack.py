@@ -36,6 +36,7 @@ class TestSkillPackIntegrity:
         assert "cold-start-import-deferral" in skills
         assert "acp-stdio-smoke-test" in skills
         assert "add-glm-model-release" in skills
+        assert "verify-parity-end-to-end" in skills
 
     def test_every_skill_has_valid_frontmatter(self):
         for skill_file in _pack_root().glob("*/SKILL.md"):
@@ -72,6 +73,7 @@ class TestSeeding:
             "acp-stdio-smoke-test",
             "add-glm-model-release",
             "cold-start-import-deferral",
+            "verify-parity-end-to-end",
         ]
         for slug in seeded:
             origin_path = tmp_path / ".glm-acp" / "skills" / slug / SKILL_PACK_ORIGIN_FILENAME
@@ -88,6 +90,7 @@ class TestSeeding:
         assert "acp-stdio-smoke-test" in names
         assert "add-glm-model-release" in names
         assert "cold-start-import-deferral" in names
+        assert "verify-parity-end-to-end" in names
 
     def test_seeded_skills_visible_in_project_knowledge(self, tmp_path):
         # Python marker so environment-gated skills surface in project context.
